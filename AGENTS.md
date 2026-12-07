@@ -19,6 +19,10 @@ These load automatically at the start of every session, so they apply before any
    deliberately left unchanged.
 6. **Mission, doctrine and product direction are Lincoln's.** Take them from
    `lincolnnunnally/life-produces-life-source-of-truth`; never invent or change them.
+7. **Finish means live; leave nothing open** (owner, 2026-12-07). Work is not done at a draft, a branch or
+   an open PR. Before you end: merge your PR to `main`, see it deployed, and check the live result. Merge
+   or close every PR you opened. If one truly cannot merge (a check you cannot fix, or it waits on money,
+   a credential or a decision of Lincoln's), name the PR, say why, and put the ask on his to-do list.
 
 This block is synced from `lincolnnunnally/AppEngine` `source-of-truth/shared-agent-rules.md`.
 Edit it there, then run `npm run agent-rules:sync -- <repo dir>`; edits made here are overwritten.

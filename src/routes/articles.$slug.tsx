@@ -3,6 +3,7 @@ import { absoluteUrl, OG_IMAGE, pageHead, SITE_NAME, SITE_URL } from "@/lib/seo"
 import { PublicChrome } from "@/components/public-chrome";
 import { getArticle } from "@/lib/articles-server";
 import { formatArticleDate as formatDate } from "@/lib/article-date";
+import { useContentView } from "@/lib/content-view";
 
 export const Route = createFileRoute("/articles/$slug")({
   loader: async ({ params }) => {
@@ -83,6 +84,7 @@ function ArticleNotFound() {
 
 function ArticlePage() {
   const a = Route.useLoaderData();
+  useContentView(`/articles/${a.slug}`);
   const date = formatDate(a.published_at);
   return (
     <PublicChrome>

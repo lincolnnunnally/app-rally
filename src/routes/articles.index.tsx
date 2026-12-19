@@ -4,6 +4,7 @@ import { PublicChrome } from "@/components/public-chrome";
 import { Card } from "@/components/ui/card";
 import { listArticles } from "@/lib/articles-server";
 import { formatArticleDate as formatDate } from "@/lib/article-date";
+import { useContentView } from "@/lib/content-view";
 
 const DESCRIPTION =
   "Coaching articles for tennis, pickleball, and life coaches: how to explain, correct, and encourage so your player understands and grows.";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/articles/")({
 
 function ArticlesPage() {
   const articles = Route.useLoaderData();
+  useContentView("/articles");
   return (
     <PublicChrome>
       <main className="mx-auto max-w-2xl px-5 pb-16">

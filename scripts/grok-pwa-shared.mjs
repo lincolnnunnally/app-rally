@@ -385,6 +385,16 @@ export function stripShareMetaTags(html) {
   });
 }
 
+/**
+ * True when the page wrote its own link preview (src/lib/seo.ts pageHead): title, description and
+ * picture. Such a page keeps it; the site-wide preview is only for pages that have none.
+ */
+export function hasOwnSharePreview(html) {
+  return ["og:title", "og:description", "og:image"].every((key) =>
+    new RegExp(`<meta\\b[^>]*\\bproperty\\s*=\\s*["']${key}["']`, "i").test(String(html)),
+  );
+}
+
 function insertAfterHeadOpen(html, snippet) {
   if (/<head\b[^>]*>/i.test(html)) {
     return html.replace(/<head\b[^>]*>/i, (open) => `${open}${snippet}`);
@@ -432,7 +442,8 @@ export function injectGrokPwaHead(html, ctx = {}) {
     host,
     documentTitle,
   );
-  let next = stripShareMetaTags(html);
+  const ownPreview = hasOwnSharePreview(html);
+  let next = ownPreview ? html : stripShareMetaTags(html);
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
@@ -442,10 +453,12 @@ export function injectGrokPwaHead(html, ctx = {}) {
     })
     .map(([, tag]) => tag);
 
-  next = insertAfterHeadOpen(
-    next,
-    grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
-  );
+  if (!ownPreview) {
+    next = insertAfterHeadOpen(
+      next,
+      grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""),
+    );
+  }
 
   if (!next.includes("/grok-app-builder/extensions.js")) {
     missing.push(...grokExtensionsHeadTags(projectId));

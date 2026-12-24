@@ -1,6 +1,6 @@
 /**
  * Email copies of lesson confirm, reschedule, and cancel.
- * Uses the existing Resend helper. A failed send never throws.
+ * Uses the app's one email sender (mail.ts). A failed send never throws.
  */
 
 import { sendTransactionalEmail } from "./mail.ts";
@@ -65,7 +65,7 @@ export function lessonMail(opts: {
   return { subject, html };
 }
 
-/** Never throws. Scheduling still succeeds when Resend is down or the address is missing. */
+/** Never throws. Scheduling still succeeds when email is down or the address is missing. */
 export async function sendLessonCopy(opts: {
   to: string | null | undefined;
   kind: LessonMailKind;

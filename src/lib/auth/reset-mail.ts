@@ -16,7 +16,7 @@ function esc(s: string): string {
 /**
  * Better Auth calls this only when the email exists. Never throw — a throw
  * would 500 existing users and enumerate accounts against the 200 for missing
- * emails. Log loud so Lincoln can finish a reset if Resend is missing.
+ * emails. Log loud so Lincoln can finish a reset if email is not set up.
  */
 export async function sendRallyResetMail(opts: {
   email: string;
@@ -36,9 +36,14 @@ export async function sendRallyResetMail(opts: {
   });
 
   if (!emailed.sent) {
-    console.error("[reset-mail] password reset email not sent", emailed.error);
+    console.error(
+      emailed.maybeSent
+        ? "[reset-mail] password reset email may have arrived; ask before sending the link"
+        : "[reset-mail] password reset email not sent",
+      emailed.error,
+    );
     if (!resetEmailConfigured()) {
-      console.error("[reset-mail] RESEND_API_KEY is not on the Rally deployment.");
+      console.error("[reset-mail] no email key is on the Rally deployment.");
     }
     console.error("[reset-mail] owner fallback link for", opts.email, opts.url);
   }

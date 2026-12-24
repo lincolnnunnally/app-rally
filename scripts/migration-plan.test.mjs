@@ -71,9 +71,11 @@ test("0014_lesson_video_path.sql is in the deploy migrator set", () => {
   );
 });
 
-test("the auth schema ships outside the globbed directory", () => {
+test("the sign-in schema runs once, first, and its source folder is not run too", () => {
   const migrationsDir = join(projectRoot(), "migrations");
-  assert.deepEqual(pendingMigrations(readdirSync(migrationsDir), []), []);
+  const pending = pendingMigrations(readdirSync(migrationsDir), []).map((file) => file.path);
+  assert.equal(pending[0], AUTH_MIGRATION);
+  assert.deepEqual(pending.filter((path) => path.includes("auth")), [AUTH_MIGRATION]);
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });
 

@@ -21,6 +21,20 @@ import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+// These tests describe an app with no title or card of its own. Run them in an empty folder:
+// from the repository root they would pick up Rally's site.json and public/og.jpg.
+process.chdir(mkdtempSync(join(tmpdir(), "grok-pwa-empty-")));
+
+test("Rally's own title, description and card are the ones shared", () => {
+  const out = injectGrokPwaHead("<html><head></head></html>", {
+    cwd: TEMPLATE_ROOT,
+    host: "rally.unitedundergod.org",
+  });
+  assert.match(out, /property="og:title" content="Rally"/);
+  assert.match(out, /property="og:description" content="Tennis and pickleball/);
+  assert.match(out, /property="og:image" content="https:\/\/rally\.unitedundergod\.org\/og\.jpg"/);
+});
+
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");
   assert.match(out, /rel="manifest"/);

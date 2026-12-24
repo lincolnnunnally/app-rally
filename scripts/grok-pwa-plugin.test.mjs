@@ -129,6 +129,24 @@ test("platform chrome overwrites share-card metas and always sets og:title", () 
   assert.doesNotMatch(out, /property="og:image"/);
 });
 
+test("a page that wrote its own link preview keeps it", () => {
+  const own =
+    '<meta property="og:title" content="Pat Example — tennis coach"><meta property="og:description" content="Lessons in Lyons"><meta property="og:url" content="https://rally.unitedundergod.org/coach/pat"><meta property="og:image" content="https://rally.unitedundergod.org/og.jpg">';
+  const ctx = { cwd: TEMPLATE_ROOT, host: "rally.unitedundergod.org" };
+  const out = injectGrokPwaHead(`<html><head>${own}<title>x</title></head></html>`, ctx);
+  assert.ok(out.includes(own));
+  assert.equal(out.split('property="og:title"').length - 1, 1);
+  assert.match(out, /rel="manifest"/);
+
+  const injector = createHeadInjector(ctx);
+  const streamed = Buffer.concat([
+    ...injector.push(`<html><head>${own.slice(0, 90)}`),
+    ...injector.push(`${own.slice(90)}</head><body></body></html>`),
+  ]).toString("utf8");
+  assert.ok(streamed.includes(own));
+  assert.equal(streamed.split('property="og:title"').length - 1, 1);
+});
+
 test("does not duplicate twitter:card or og:title", () => {
   const once = injectGrokPwaHead("<html><head><title>Hello World</title></head></html>");
   const twice = injectGrokPwaHead(once);

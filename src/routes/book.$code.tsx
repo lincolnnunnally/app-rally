@@ -7,6 +7,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { getPublicCoach } from "@/lib/coach-public-server";
 import { coachProfilePath, coachRequestAppPath } from "@/lib/coach-links";
 import { rememberAppNext, rememberCoach } from "@/lib/rally";
+import { pageHead } from "@/lib/seo";
 
 /**
  * Booking link a coach can text: /book/<code>.
@@ -15,16 +16,15 @@ import { rememberAppNext, rememberCoach } from "@/lib/rally";
  */
 export const Route = createFileRoute("/book/$code")({
   loader: async ({ params }) => getPublicCoach({ data: { code: params.code } }),
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `Book a lesson with ${loaderData.display_name} | Rally`
-          : "Book a lesson | Rally",
-      },
-      { name: "robots", content: "noindex, follow" },
-    ],
-  }),
+  head: ({ loaderData: c, params }) =>
+    pageHead({
+      title: c ? `Book a lesson with ${c.display_name} | Rally` : "Book a lesson | Rally",
+      description: c
+        ? `${c.display_name} coaches ${c.plays_tennis ? "tennis" : "pickleball"} in ${c.city}, GA. Request a lesson on Rally.`
+        : "Request a lesson on Rally.",
+      path: `/book/${encodeURIComponent(params.code)}`,
+      noindex: true,
+    }),
   component: BookPage,
 });
 

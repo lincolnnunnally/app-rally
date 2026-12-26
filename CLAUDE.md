@@ -36,4 +36,3 @@ https://dashboard.unitedundergod.org/tasks, not only in chat; in chat, one line 
 
 Read AppEngine `source-of-truth/owner-task-queue.md` before adding one. Synced from AppEngine; edits here are overwritten.
 <!-- LPL-OWNER-ASKS:END -->
-
